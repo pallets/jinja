@@ -9,6 +9,8 @@ from jinja2 import StrictUndefined
 from jinja2 import TemplateRuntimeError
 from jinja2 import UndefinedError
 from jinja2.exceptions import TemplateAssertionError
+from jinja2.nativetypes import NativeEnvironment
+from jinja2.runtime import Undefined
 
 
 class Magic:
@@ -740,6 +742,25 @@ class TestFilter:
         assert tmpl.render(users=users) == "lennon, edwards, None, smith"
         assert test_list.render(users=users) == "lennon, edwards, None, ['smith', 'x']"
         assert test_str.render(users=users) == "lennon, edwards, None, "
+
+    def test_map_explicit_none_default(self):
+        env = NativeEnvironment()
+        tmpl = env.from_string('{{ [{}]|map(attribute="foo", default=none)|list }}')
+        assert tmpl.render() == [None]
+
+    def test_map_omitted_default_remains_undefined(self):
+        env = NativeEnvironment()
+        tmpl = env.from_string('{{ [{}]|map(attribute="foo")|list }}')
+        items = tmpl.render()
+        assert len(items) == 1
+        assert isinstance(items[0], Undefined)
+
+    def test_groupby_explicit_none_default(self):
+        env = NativeEnvironment()
+        tmpl = env.from_string(
+            '{{ [{}]|groupby("k", default=none)|map(attribute="grouper")|first }}'
+        )
+        assert tmpl.render() is None
 
     def test_simple_select(self, env):
         env = Environment()
