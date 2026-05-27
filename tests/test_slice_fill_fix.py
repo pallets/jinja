@@ -5,6 +5,7 @@ Regression test for https://github.com/pallets/jinja/issues/2118
 """
 
 import pytest
+
 from jinja2 import Environment
 
 
@@ -42,9 +43,7 @@ class TestSliceFillWithEvenDivision:
 
     def test_slice_10_items_5_slices_with_fill(self, env):
         """10 items into 5 slices: each gets exactly 2 items, no fill."""
-        tmpl = env.from_string(
-            "{{ [1,2,3,4,5,6,7,8,9,10]|slice(5, 'fill')|list }}"
-        )
+        tmpl = env.from_string("{{ [1,2,3,4,5,6,7,8,9,10]|slice(5, 'fill')|list }}")
         result = tmpl.render()
         assert result == "[[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]"
 
