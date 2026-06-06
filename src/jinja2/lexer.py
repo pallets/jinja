@@ -63,6 +63,8 @@ def _match_string(source: str, pos: int) -> str | None:
         i = source.find(quote, i + 1)
 
     return None
+
+
 integer_re = re.compile(
     r"""
     (
