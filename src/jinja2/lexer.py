@@ -499,7 +499,7 @@ class OptionalLStrip(tuple):  # type: ignore[type-arg]
 
 
 class _Rule(t.NamedTuple):
-    pattern: t.Pattern[str]
+    pattern: t.Pattern[str] | "_StringPattern"
     tokens: str | tuple[str, ...] | tuple[Failure]
     command: str | None
 
