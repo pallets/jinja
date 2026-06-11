@@ -2,6 +2,8 @@ name: Publish
 on:
   push:
     tags: ['*']
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,9 +30,11 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
       - name: create release
         run: >
-          gh release create --draft --repo ${{ github.repository }}
-          ${{ github.ref_name }} artifact/*
+          gh release create --draft --repo "$RELEASE_REPOSITORY"
+          "$RELEASE_REF_NAME" artifact/*
         env:
+          RELEASE_REF_NAME: ${{ github.ref_name }}
+          RELEASE_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
   publish-pypi:
     needs: [build]
