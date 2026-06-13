@@ -23,6 +23,17 @@ def test_basic_async(run_async_fn):
     assert rv == "[1][2][3]"
 
 
+def test_render_kwargs_override_globals(run_async_fn):
+    env = Environment(enable_async=True)
+    env.globals["foo"] = "global"
+    t = env.from_string("{{ foo }}")
+
+    async def func():
+        return await t.render_async(foo="render")
+
+    assert run_async_fn(func) == "render"
+
+
 def test_await_on_calls(run_async_fn):
     t = Template("{{ async_func() + normal_func() }}", enable_async=True)
 
