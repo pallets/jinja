@@ -1472,6 +1472,47 @@ two categories:
     Get an attribute of an object.  (See :ref:`variables`)
 
 
+Operator Precedence
+~~~~~~~~~~~~~~~~~~~
+
+When an expression mixes several operators, they are evaluated according to
+the following precedence, from **lowest** (binds least tightly, evaluated
+last) to **highest** (binds most tightly, evaluated first):
+
+1.  ``x if cond else y`` -- inline :ref:`if-expression`
+2.  ``or``
+3.  ``and``
+4.  ``not x``
+5.  Comparisons: ``==``, ``!=``, ``>``, ``>=``, ``<``, ``<=``, ``in``,
+    ``not in``
+6.  ``+``, ``-`` (addition and subtraction)
+7.  ``~`` (string concatenation)
+8.  ``*``, ``/``, ``//``, ``%``
+9.  ``**`` (power)
+10. Unary ``+`` and ``-`` (sign)
+11. Filters ``|``, tests ``is``, calls ``()``, and attribute/subscript
+    access ``.`` / ``[]``
+
+All binary operators are left-associative.  Note that ``**`` is also
+left-associative in Jinja, which differs from Python: ``{{ 3 ** 3 ** 3 }}``
+evaluates as ``(3 ** 3) ** 3``.
+
+A common surprise is that filters and tests bind more tightly than the
+binary operators, so a filter applies only to the operand directly to its
+left, not to the whole expression:
+
+.. code-block:: jinja
+
+    {{ [3] + [2, 1] | sort }}
+
+is parsed as ``[3] + ([2, 1] | sort)`` and renders ``[3, 1, 2]``, not
+``[1, 2, 3]``.  Use parentheses to apply a filter to the whole expression:
+
+.. code-block:: jinja
+
+    {{ ([3] + [2, 1]) | sort }}
+
+
 .. _if-expression:
 
 If Expression
