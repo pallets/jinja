@@ -6,6 +6,7 @@ template code and python code in expressions.
 
 import re
 import typing as t
+import unicodedata
 from ast import literal_eval
 from collections import deque
 from sys import intern
@@ -58,6 +59,95 @@ float_re = re.compile(
     """,
     re.IGNORECASE | re.VERBOSE,
 )
+
+_short_string_escapes = {
+    "a": "\a",
+    "b": "\b",
+    "f": "\f",
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+    "v": "\v",
+    "\\": "\\",
+    "'": "'",
+    '"': '"',
+}
+
+
+def _is_hex(char: str) -> bool:
+    return char in "0123456789abcdefABCDEF"
+
+
+def _unescape_string(string: str) -> str:
+    """Unescape escape sequences in a quoted string token value."""
+    out: list[str] = []
+    i = 0
+    length = len(string)
+
+    while i < length:
+        char = string[i]
+
+        if char != "\\":
+            out.append(char)
+            i += 1
+            continue
+
+        i += 1
+
+        if i >= length:
+            out.append("\\")
+            break
+
+        char = string[i]
+
+        if char in _short_string_escapes:
+            out.append(_short_string_escapes[char])
+            i += 1
+        elif char in "01234567":
+            j = i
+            while j < length and j < i + 3 and "0" <= string[j] <= "7":
+                j += 1
+            out.append(chr(int(string[i:j], 8)))
+            i = j
+        elif char == "x":
+            if i + 2 >= length or not _is_hex(string[i + 1]) or not _is_hex(string[i + 2]):
+                raise ValueError("truncated \\xXX escape")
+            out.append(chr(int(string[i + 1 : i + 3], 16)))
+            i += 3
+        elif char == "u":
+            if i + 4 >= length:
+                raise ValueError("truncated \\uXXXX escape")
+            hex_digits = string[i + 1 : i + 5]
+            if len(hex_digits) != 4 or not all(_is_hex(c) for c in hex_digits):
+                raise ValueError("truncated \\uXXXX escape")
+            out.append(chr(int(hex_digits, 16)))
+            i += 5
+        elif char == "U":
+            if i + 8 >= length:
+                raise ValueError("truncated \\UXXXXXXXX escape")
+            hex_digits = string[i + 1 : i + 9]
+            if len(hex_digits) != 8 or not all(_is_hex(c) for c in hex_digits):
+                raise ValueError("truncated \\UXXXXXXXX escape")
+            out.append(chr(int(hex_digits, 16)))
+            i += 9
+        elif char == "N":
+            if i + 1 >= length or string[i + 1] != "{":
+                raise ValueError("malformed \\N character escape")
+            end = string.find("}", i + 2)
+            if end == -1:
+                raise ValueError("malformed \\N character escape")
+            try:
+                out.append(unicodedata.lookup(string[i + 2 : end]))
+            except KeyError as e:
+                raise ValueError("unknown Unicode character name") from e
+            i = end + 1
+        else:
+            out.append("\\")
+            out.append(char)
+            i += 1
+
+    return "".join(out)
+
 
 # internal the tokens and keep references to them
 TOKEN_ADD = intern("add")
@@ -648,10 +738,8 @@ class Lexer:
             elif token == TOKEN_STRING:
                 # try to unescape string
                 try:
-                    value = (
+                    value = _unescape_string(
                         self._normalize_newlines(value_str[1:-1])
-                        .encode("ascii", "backslashreplace")
-                        .decode("unicode-escape")
                     )
                 except Exception as e:
                     msg = str(e).split(":")[-1].strip()
