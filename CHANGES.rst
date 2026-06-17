@@ -10,6 +10,8 @@ Unreleased
 -   Update minimum Babel version to >= 2.17.
 -   Deprecate the ``__version__`` attribute. Use feature detection or
     ``importlib.metadata.version("jinja2")`` instead.
+-   Invalid escape sequences in template string literals do not emit
+    ``DeprecationWarning`` from the lexer. :issue:`1156`
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.

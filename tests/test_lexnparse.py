@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 
 from jinja2 import Environment
@@ -94,6 +96,13 @@ class TestLexer:
             tmpl = env.from_string(f"{{{{ {char!r} }}}}")
             assert tmpl.render() == char
         assert env.from_string('{{ "\N{HOT SPRINGS}" }}').render() == "\u2668"
+
+    def test_invalid_string_escape_does_not_warn(self, env):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            tmpl = env.from_string(r"{{ '\d' }}")
+
+        assert tmpl.render() == r"\d"
 
     def test_bytefallback(self, env):
         from pprint import pformat
