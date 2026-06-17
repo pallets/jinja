@@ -725,7 +725,13 @@ def do_filesizeformat(value: str | float | int, binary: bool = False) -> str:
             unit = base ** (i + 2)
 
             if bytes < unit:
-                return f"{base * bytes / unit:.1f} {prefix}"
+                value = f"{base * bytes / unit:.1f}"
+                # Rounding can push the mantissa to `base` (e.g. 999,999
+                # bytes is 999.999 kB, which rounds to "1000.0 kB"). Step
+                # up one prefix so the result reads "1.0 MB" instead.
+                if float(value) >= base and i + 1 < len(prefixes):
+                    return f"{bytes / unit:.1f} {prefixes[i + 1]}"
+                return f"{value} {prefix}"
 
         return f"{base * bytes / unit:.1f} {prefix}"
 

@@ -135,6 +135,19 @@ class TestFilter:
             "300 Bytes|3.0 kB|3.0 MB|3.0 GB|3.0 TB|300 Bytes|2.9 KiB|2.9 MiB"
         )
 
+    def test_filesizeformat_rollover(self, env):
+        # Values whose mantissa rounds up to `base` must carry into the next
+        # prefix rather than rendering as "1000.0 kB" / "1024.0 KiB".
+        tmpl = env.from_string(
+            "{{ 999999|filesizeformat }}|"
+            "{{ 999999999|filesizeformat }}|"
+            "{{ 999999999999|filesizeformat }}|"
+            "{{ v1|filesizeformat(true) }}|"
+            "{{ v2|filesizeformat(true) }}"
+        )
+        out = tmpl.render(v1=1024**2 - 1, v2=1024**3 - 1)
+        assert out == "1.0 MB|1.0 GB|1.0 TB|1.0 MiB|1.0 GiB"
+
     def test_first(self, env):
         tmpl = env.from_string("{{ foo|first }}")
         out = tmpl.render(foo=list(range(10)))
