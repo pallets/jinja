@@ -27,7 +27,7 @@ template loading itself uses a bytecode cache to avoid repeated
 compiling. The caches can be external to persist across restarts.
 Templates can also be precompiled and loaded as fast Python imports.
 
-We dislike benchmarks because they don't reflect real use. Performance
+We dislike benchmarks because they don't reflect real-world usage. Performance
 depends on many factors. Different engines have different default
 configurations and tradeoffs that make it unclear how to set up a useful
 comparison. Often, database access, API calls, and data processing have
