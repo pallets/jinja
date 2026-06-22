@@ -266,6 +266,12 @@ def test_slice(env_async, items):
     )
 
 
+def test_slice_even_fill(env_async):
+    """When slices divide evenly, fill_with should not add extra items."""
+    tmpl = env_async.from_string("{{ [1, 2, 3, 4]|slice(4, 'X')|list }}")
+    assert tmpl.render() == "[[1], [2], [3], [4]]"
+
+
 def test_unique_with_async_gen(env_async):
     items = ["a", "b", "c", "c", "a", "d", "z"]
     tmpl = env_async.from_string("{{ items|reject('==', 'z')|unique|list }}")
