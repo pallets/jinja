@@ -179,6 +179,13 @@ class TestFilter:
         t = env.from_string('{{ "jinja"|indent(blank=true) }}')
         assert t.render() == "jinja"
 
+    def test_indent_empty_first_without_blank(self, env):
+        t = env.from_string('{{ ""|indent(first=true) }}')
+        assert t.render() == ""
+
+        t = env.from_string("{% filter indent(first=true) %}{% endfilter %}")
+        assert t.render() == ""
+
     def test_indent_markup_input(self, env):
         """
         Tests cases where the filter input is a Markup type

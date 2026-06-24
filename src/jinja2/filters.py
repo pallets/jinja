@@ -847,6 +847,9 @@ def do_indent(
         indention = Markup(indention)
         newline = Markup(newline)
 
+    if not s and not blank:
+        return s
+
     s += newline  # this quirk is necessary for splitlines method
 
     if blank:
