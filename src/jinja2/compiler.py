@@ -834,6 +834,12 @@ class CodeGenerator(NodeVisitor):
         else:
             exported_names = sorted(exported)
 
+        # Validate exported names to prevent code injection via
+        # class pollution of runtime module exports.
+        for name in exported_names:
+            if not name.isidentifier():
+                raise RuntimeError(f"Invalid exported name: {name!r}")
+
         self.writeline("from jinja2.runtime import " + ", ".join(exported_names))
 
         # if we want a deferred initialization we cannot move the
