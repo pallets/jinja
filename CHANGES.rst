@@ -13,6 +13,9 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   The sandboxed environment also wraps the unbound ``str.format`` and
+    ``str.format_map`` descriptors, not only the bound methods, so their
+    field access continues to go through the sandbox's attribute checks.
 
 
 Version 3.1.6

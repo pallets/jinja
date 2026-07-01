@@ -200,3 +200,68 @@ class TestStringFormatMap:
 
         with pytest.raises(SecurityError):
             t.render()
+
+
+class TestUnboundStringFormat:
+    """The sandbox must also wrap the *unbound* ``str.format`` /
+    ``str.format_map`` descriptors, not only the bound methods, otherwise the
+    raw descriptor can be used to run the native formatter and walk attributes
+    (e.g. ``{0.__globals__}``) past ``is_safe_attribute``.
+    """
+
+    def test_unbound_format_cannot_read_globals(self):
+        def g():
+            pass
+
+        env = SandboxedEnvironment()
+        t = env.from_string("{{ str.format('{0.__globals__[x]}', g) }}")
+
+        with pytest.raises(SecurityError):
+            t.render(str=str, g=g)
+
+    def test_unbound_format_via_attr_filter(self):
+        def g():
+            pass
+
+        env = SandboxedEnvironment()
+        t = env.from_string("{{ (str | attr('format'))('{0.__globals__[x]}', g) }}")
+
+        with pytest.raises(SecurityError):
+            t.render(str=str, g=g)
+
+    def test_unbound_format_map_cannot_read_globals(self):
+        def g():
+            pass
+
+        env = SandboxedEnvironment()
+        t = env.from_string("{{ str.format_map('{x.__globals__[y]}', {'x': g}) }}")
+
+        with pytest.raises(SecurityError):
+            t.render(str=str, g=g)
+
+    def test_unbound_format_safe_field_okay(self):
+        # A benign field access still works and is routed through the sandbox.
+        env = SandboxedEnvironment()
+        t = env.from_string("{{ str.format('a{0.foo}b', {'foo': 42}) }}")
+        assert t.render(str=str) == "a42b"
+
+    def test_unbound_format_map_safe_field_okay(self):
+        env = SandboxedEnvironment()
+        t = env.from_string("{{ str.format_map('a{x.foo}b', {'x': {'foo': 42}}) }}")
+        assert t.render(str=str) == "a42b"
+
+    def test_unbound_format_requires_str_self(self):
+        # Mirrors CPython: the first argument must be a ``str``.
+        env = SandboxedEnvironment()
+        t = env.from_string("{{ str.format(42, 'x') }}")
+
+        with pytest.raises(TypeError):
+            t.render(str=str)
+
+    def test_bound_format_still_works(self):
+        # Backward compatibility: the existing bound path is unchanged.
+        env = SandboxedEnvironment()
+        t1 = env.from_string('{{ "a{0.foo}b".format({"foo": 42}) }}')
+        assert t1.render() == "a42b"
+        t2 = env.from_string('{{ "a{0.__class__}b".format(42) }}')
+        assert t2.render() == "ab"

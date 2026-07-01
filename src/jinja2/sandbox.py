@@ -341,32 +341,55 @@ class SandboxedEnvironment(Environment):
 
     def wrap_str_format(self, value: t.Any) -> t.Callable[..., str] | None:
         """If the given value is a ``str.format`` or ``str.format_map`` method,
-        return a new function than handles sandboxing. This is done at access
+        return a new function that handles sandboxing. This is done at access
         rather than in :meth:`call`, so that calls made without ``call`` are
         also sandboxed.
+
+        Both the *bound* method (such as ``"{}".format``) and the *unbound*
+        descriptor (``str.format``, obtained by looking the attribute up on the
+        ``str`` type) are wrapped. For the unbound descriptor the string to
+        format is taken from the first positional argument, mirroring CPython,
+        so that ``str.format`` cannot be used to run the native formatter and
+        bypass the sandbox's attribute checks.
         """
-        if not isinstance(
-            value, (types.MethodType, types.BuiltinMethodType)
-        ) or value.__name__ not in ("format", "format_map"):
-            return None
+        if isinstance(value, (types.MethodType, types.BuiltinMethodType)):
+            if value.__name__ not in ("format", "format_map"):
+                return None
 
-        f_self: t.Any = value.__self__
+            f_self: t.Any = value.__self__
 
-        if not isinstance(f_self, str):
-            return None
+            if not isinstance(f_self, str):
+                return None
 
-        str_type: type[str] = type(f_self)
-        is_format_map = value.__name__ == "format_map"
-        formatter: SandboxedFormatter
-
-        if isinstance(f_self, Markup):
-            formatter = SandboxedEscapeFormatter(self, escape=f_self.escape)
+            unbound = False
+        elif (
+            isinstance(value, types.MethodDescriptorType)
+            and value.__name__ in ("format", "format_map")
+            and issubclass(value.__objclass__, str)
+        ):
+            f_self = None
+            unbound = True
         else:
-            formatter = SandboxedFormatter(self)
+            return None
 
-        vformat = formatter.vformat
+        is_format_map = value.__name__ == "format_map"
 
         def wrapper(*args: t.Any, **kwargs: t.Any) -> str:
+            if unbound:
+                # The unbound descriptor takes the string to format as its
+                # first positional argument, the same as ``str.format(s, ...)``.
+                if not args or not isinstance(args[0], str):
+                    given = type(args[0]).__name__ if args else "nothing"
+                    raise TypeError(
+                        f"descriptor {value.__name__!r} for 'str' objects"
+                        f" doesn't apply to a {given!r} object"
+                    )
+
+                self_str: str = args[0]
+                args = args[1:]
+            else:
+                self_str = f_self
+
             if is_format_map:
                 if kwargs:
                     raise TypeError("format_map() takes no keyword arguments")
@@ -379,7 +402,14 @@ class SandboxedEnvironment(Environment):
                 kwargs = args[0]
                 args = ()
 
-            return str_type(vformat(f_self, args, kwargs))
+            formatter: SandboxedFormatter
+
+            if isinstance(self_str, Markup):
+                formatter = SandboxedEscapeFormatter(self, escape=self_str.escape)
+            else:
+                formatter = SandboxedFormatter(self)
+
+            return type(self_str)(formatter.vformat(self_str, args, kwargs))
 
         return update_wrapper(wrapper, value)
 
