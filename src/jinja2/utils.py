@@ -290,15 +290,25 @@ def urlize(
             head = match.group()
             middle = middle[match.end() :]
 
-        # Unlike lead, which is anchored to the start of the string,
-        # need to check that the string ends with any of the characters
-        # before trying to match all of them, to avoid backtracking.
+        # Unlike lead, which is anchored to the start of the string, the
+        # trailing characters have to be stripped from the end. Scan back
+        # from the end instead of using an unanchored `$` search, which
+        # retries from every position and is quadratic on a long run of
+        # matching characters such as escaped `>`.
         if middle.endswith((")", ">", ".", ",", "\n", "&gt;")):
-            match = re.search(r"([)>.,\n]|&gt;)+$", middle)
+            end = len(middle)
 
-            if match:
-                tail = match.group()
-                middle = middle[: match.start()]
+            while end > 0:
+                if middle[end - 1] in ")>.,\n":
+                    end -= 1
+                elif middle[end - 4 : end] == "&gt;":
+                    end -= 4
+                else:
+                    break
+
+            if end < len(middle):
+                tail = middle[end:]
+                middle = middle[:end]
 
         # Prefer balancing parentheses in URLs instead of ignoring a
         # trailing character.

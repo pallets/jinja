@@ -373,6 +373,13 @@ class TestFilter:
             'foo <a href="mailto:email@example.com">email@example.com</a> bar'
         )
 
+    def test_urlize_trailing_punctuation(self, env):
+        tmpl = env.from_string('{{ "link http://example.com/>>>,"|urlize }}')
+        assert tmpl.render() == (
+            'link <a href="http://example.com/" rel="noopener">'
+            "http://example.com/</a>&gt;&gt;&gt;,"
+        )
+
     def test_urlize_rel_policy(self):
         env = Environment()
         env.policies["urlize.rel"] = None

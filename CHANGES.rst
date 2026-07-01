@@ -13,6 +13,9 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   ``urlize`` strips trailing punctuation by scanning from the end instead of
+    an unanchored regex search, avoiding quadratic time on long runs of
+    trailing characters.
 
 
 Version 3.1.6
