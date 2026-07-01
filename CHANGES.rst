@@ -16,6 +16,7 @@ Unreleased
 -   The sandboxed environment also wraps the unbound ``str.format`` and
     ``str.format_map`` descriptors, not only the bound methods, so their
     field access continues to go through the sandbox's attribute checks.
+    :issue:`2206`, :pr:`2205`
 
 
 Version 3.1.6
