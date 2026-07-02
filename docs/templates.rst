@@ -89,6 +89,12 @@ by the application.  Variables may have attributes or elements on them you can
 access too.  What attributes a variable has depends heavily on the application
 providing that variable.
 
+Some names are used by Jinja itself in specific contexts. For example,
+``self`` and ``super`` refer to template inheritance, ``loop`` refers to
+the current loop, and ``caller`` refers to a :ref:`call block <call>`.
+Passing variables with these names to the template or assigning to them
+with ``{% set %}`` may not behave as expected.
+
 You can use a dot (``.``) to access attributes of a variable in addition
 to the standard Python ``__getitem__`` "subscript" syntax (``[]``).
 
