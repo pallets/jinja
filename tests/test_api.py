@@ -1,3 +1,4 @@
+import copy
 import shutil
 import tempfile
 from pathlib import Path
@@ -108,6 +109,13 @@ class TestExtendedAPI:
         assert env.select_template([t]) is t
         assert env.get_or_select_template([t]) is t
         assert env.get_or_select_template(t) is t
+
+    def test_template_copy(self):
+        t = Template("Hello {{ name }}")
+
+        assert copy.copy(t) is t
+        assert copy.deepcopy(t) is t
+        assert t.render(name="World") == "Hello World"
 
     def test_get_template_undefined(self, env):
         """Passing Undefined to get/select_template raises an
