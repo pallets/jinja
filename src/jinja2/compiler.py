@@ -1858,11 +1858,16 @@ class CodeGenerator(NodeVisitor):
                 self.visit(node.expr2, frame)
                 return
 
-            self.write(
-                f'cond_expr_undefined("the inline if-expression on'
+            # The position contains the template name, which is formatted
+            # into a string that is compiled as part of the generated code.
+            # Build the message with repr so that quotes or other characters
+            # in the name can't break out of the string literal.
+            message = (
+                "the inline if-expression on"
                 f" {self.position(node)} evaluated to false and no else"
-                f' section was defined.")'
+                " section was defined."
             )
+            self.write(f"cond_expr_undefined({message!r})")
 
         self.write("(")
         self.visit(node.expr1, frame)

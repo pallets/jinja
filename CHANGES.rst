@@ -13,6 +13,9 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   Escape the template name when formatting it into the message for a failed
+    inline ``if`` expression, so a name containing quotes can't break out of the
+    generated string literal.
 
 
 Version 3.1.6

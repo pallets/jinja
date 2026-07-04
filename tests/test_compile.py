@@ -106,3 +106,13 @@ def test_undefined_import_curly_name():
     # that `{bad}` is being interpreted as an f-string. It must be escaped.
     with pytest.raises(UndefinedError):
         env.get_template("{bad}").render()
+
+
+def test_cond_expr_quote_name():
+    env = Environment(loader=DictLoader({'bad" name': "{{ x if y }}"}))
+
+    # The template name is formatted into the message for the inline
+    # if-expression. A quote in the name must not break out of the generated
+    # string literal, which would otherwise raise SyntaxError while compiling
+    # the template or run code injected through the name.
+    assert env.get_template('bad" name').render() == ""
