@@ -1073,6 +1073,10 @@ def sync_do_slice(
 
     If you pass it a second argument it's used to fill missing
     values on the last iteration.
+
+    .. versionchanged:: 3.2.0
+        The fill value is not appended when the sequence length is evenly
+        divisible by the slice count, since no slice is short.
     """
     seq = list(value)
     length = len(seq)
@@ -1089,7 +1093,11 @@ def sync_do_slice(
         end = offset + (slice_number + 1) * items_per_slice
         tmp = seq[start:end]
 
-        if fill_with is not None and slice_number >= slices_with_extra:
+        if (
+            fill_with is not None
+            and slices_with_extra
+            and slice_number >= slices_with_extra
+        ):
             tmp.append(fill_with)
 
         yield tmp

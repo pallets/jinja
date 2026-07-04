@@ -78,6 +78,13 @@ class TestFilter:
             "[[0, 1, 2, 3], [4, 5, 6, 'X'], [7, 8, 9, 'X']]"
         )
 
+    def test_slice_evenly_divisible_no_fill(self, env):
+        # when the length is a multiple of the slice count every slice is full,
+        # so fill_with must not be appended to any of them
+        tmpl = env.from_string("{{ foo|slice(4, 'X')|list }}")
+        out = tmpl.render(foo=list(range(8)))
+        assert out == "[[0, 1], [2, 3], [4, 5], [6, 7]]"
+
     def test_escape(self, env):
         tmpl = env.from_string("""{{ '<">&'|escape }}""")
         out = tmpl.render()
