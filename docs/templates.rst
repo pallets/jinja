@@ -1472,6 +1472,35 @@ two categories:
     Get an attribute of an object.  (See :ref:`variables`)
 
 
+Operator Precedence
+~~~~~~~~~~~~~~~~~~~
+
+When more than one operator appears in an expression, Jinja evaluates them in
+order of precedence. The following list is ordered from lowest to highest
+precedence:
+
+- ``... if ... else ...``
+- ``or``
+- ``and``
+- ``not``
+- ``==``, ``!=``, ``>``, ``>=``, ``<``, ``<=``, ``in``, ``not in``
+- ``+``, ``-``
+- ``~``
+- ``*``, ``/``, ``//``, ``%``
+- ``**``
+- ``+x``, ``-x``
+- ``|``, ``is``
+- ``()``, ``.``, ``[]``
+
+Operators on the same row generally group from left to right. The ``**``
+operator also groups from left to right in Jinja, unlike Python.
+
+Filters and tests bind to the expression immediately before them. For example,
+``{{ [3] + [2, 1] | sort }}`` applies the ``sort`` filter to ``[2, 1]`` and
+renders ``[3, 1, 2]``. Use parentheses to apply a filter to the result of a
+larger expression: ``{{ ([3] + [2, 1]) | sort }}`` renders ``[1, 2, 3]``.
+
+
 .. _if-expression:
 
 If Expression
