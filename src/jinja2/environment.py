@@ -956,6 +956,10 @@ class Environment:
     def _load_template(
         self, name: str, globals: t.MutableMapping[str, t.Any] | None
     ) -> "Template":
+        if not isinstance(name, (str, Undefined)):
+            raise TypeError(
+                f"Template name must be a string, got {type(name).__name__}."
+            )
         if self.loader is None:
             raise TypeError("no loader for this environment specified")
         cache_key = (weakref.ref(self.loader), name)

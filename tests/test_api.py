@@ -132,6 +132,13 @@ class TestExtendedAPI:
         assert "'no_name_1' is undefined" in exc_message
         assert "no_name_2" in exc_message
 
+    def test_get_template_invalid_type(self, env):
+        env.loader = DictLoader({})
+        with pytest.raises(TypeError) as exc_info:
+            env.get_template({"foo": "bar"})  # type: ignore[arg-type]
+        assert "Template name must be a string" in str(exc_info.value)
+        assert "got dict" in str(exc_info.value)
+
     def test_autoescape_autoselect(self, env):
         def select_autoescape(name):
             if name is None or "." not in name:
