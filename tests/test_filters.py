@@ -83,9 +83,7 @@ class TestFilter:
         # not be appended because no slice is missing a value
         tmpl = env.from_string("{{ foo|slice(4)|list }}|{{ foo|slice(4, 'X')|list }}")
         out = tmpl.render(foo=list(range(4)))
-        assert out == (
-            "[[0], [1], [2], [3]]|[[0], [1], [2], [3]]"
-        )
+        assert out == ("[[0], [1], [2], [3]]|[[0], [1], [2], [3]]")
 
     def test_escape(self, env):
         tmpl = env.from_string("""{{ '<">&'|escape }}""")
