@@ -32,6 +32,7 @@ def split_template_path(template: str) -> list[str]:
             os.sep in piece
             or (os.path.altsep and os.path.altsep in piece)
             or piece == os.path.pardir
+            or (piece and piece != "." and piece.rstrip(" .") != piece)
         ):
             raise TemplateNotFound(template)
         elif piece and piece != ".":

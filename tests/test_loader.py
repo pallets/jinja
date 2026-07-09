@@ -14,6 +14,7 @@ import pytest
 from jinja2 import Environment
 from jinja2 import loaders
 from jinja2 import PackageLoader
+from jinja2 import select_autoescape
 from jinja2.exceptions import TemplateNotFound
 from jinja2.loaders import split_template_path
 
@@ -114,6 +115,10 @@ class TestLoaders:
         assert split_template_path("foo/bar") == ["foo", "bar"]
         assert split_template_path("./foo/bar") == ["foo", "bar"]
         pytest.raises(TemplateNotFound, split_template_path, "../foo")
+        pytest.raises(TemplateNotFound, split_template_path, "foo.")
+        pytest.raises(TemplateNotFound, split_template_path, "foo ")
+        pytest.raises(TemplateNotFound, split_template_path, "foo/bar.")
+        pytest.raises(TemplateNotFound, split_template_path, "foo/bar ")
 
 
 class TestFileSystemLoader:
@@ -196,6 +201,20 @@ class TestFileSystemLoader:
         e_str = str(info.value)
         assert e_str.startswith("'missing' not found in search paths: ")
         assert ", 'other'" in e_str
+
+    def test_rejects_windows_filename_alias_autoescape_bypass(self):
+        class WindowsAliasLoader(loaders.DictLoader):
+            def get_source(self, environment, template):
+                pieces = split_template_path(template)
+                return super().get_source(environment, "/".join(pieces).rstrip(" ."))
+
+        loader = WindowsAliasLoader({"page.html": "{{ value }}"})
+        env = Environment(loader=loader, autoescape=select_autoescape())
+
+        assert env.get_template("page.html").render(value="<x>") == "&lt;x&gt;"
+
+        with pytest.raises(TemplateNotFound):
+            env.get_template("page.html.")
 
 
 class TestModuleLoader:
