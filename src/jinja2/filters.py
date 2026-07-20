@@ -847,6 +847,7 @@ def do_indent(
         indention = Markup(indention)
         newline = Markup(newline)
 
+    had_content = bool(s)
     s += newline  # this quirk is necessary for splitlines method
 
     if blank:
@@ -860,7 +861,7 @@ def do_indent(
                 indention + line if line else line for line in lines
             )
 
-    if first:
+    if first and (blank or had_content):
         rv = indention + rv
 
     return rv
