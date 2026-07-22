@@ -607,6 +607,8 @@ Exceptions
 
 .. autoexception:: jinja2.TemplateError
 
+.. autoexception:: jinja2.FilterArgumentError
+
 .. autoexception:: jinja2.UndefinedError
 
 .. autoexception:: jinja2.TemplateNotFound
