@@ -198,12 +198,12 @@ useful if you want to dig deeper into Jinja or :ref:`develop extensions
     .. attribute:: name
 
         The loading name of the template.  If the template was loaded from a
-        string this is `None`.
+        string, this is `None`.
 
     .. attribute:: filename
 
         The filename of the template on the file system if it was loaded from
-        there.  Otherwise this is `None`.
+        there.  Otherwise, this is `None`.
 
     .. automethod:: render([context])
 
