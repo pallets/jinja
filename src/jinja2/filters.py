@@ -1079,6 +1079,10 @@ def sync_do_slice(
     items_per_slice = length // slices
     slices_with_extra = length % slices
     offset = 0
+    # Target column height when filling: the size of the largest slice.
+    # When length is evenly divisible, every slice is already full and
+    # nothing should be padded (see #2118).
+    target = items_per_slice + (1 if slices_with_extra else 0)
 
     for slice_number in range(slices):
         start = offset + slice_number * items_per_slice
@@ -1089,8 +1093,8 @@ def sync_do_slice(
         end = offset + (slice_number + 1) * items_per_slice
         tmp = seq[start:end]
 
-        if fill_with is not None and slice_number >= slices_with_extra:
-            tmp.append(fill_with)
+        if fill_with is not None and len(tmp) < target:
+            tmp.extend([fill_with] * (target - len(tmp)))
 
         yield tmp
 

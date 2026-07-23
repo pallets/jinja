@@ -78,6 +78,22 @@ class TestFilter:
             "[[0, 1, 2, 3], [4, 5, 6, 'X'], [7, 8, 9, 'X']]"
         )
 
+    def test_slice_fill_with_even_divisor(self, env):
+        """fill_with must not pad slices that already have the target length.
+
+        When the iterable length is evenly divisible by the slice count,
+        every column is full — appending fill_with once per column was wrong
+        (see #2118).
+        """
+        tmpl = env.from_string("{{ foo|slice(4, 'foo')|list }}")
+        assert tmpl.render(foo=[1, 2, 3, 4]) == "[[1], [2], [3], [4]]"
+
+        # Uneven remainder still pads shorter columns to the tallest height.
+        tmpl = env.from_string("{{ foo|slice(3, 'X')|list }}")
+        assert tmpl.render(foo=list(range(10))) == (
+            "[[0, 1, 2, 3], [4, 5, 6, 'X'], [7, 8, 9, 'X']]"
+        )
+
     def test_escape(self, env):
         tmpl = env.from_string("""{{ '<">&'|escape }}""")
         out = tmpl.render()
