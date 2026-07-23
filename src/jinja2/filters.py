@@ -860,7 +860,10 @@ def do_indent(
                 indention + line if line else line for line in lines
             )
 
-    if first:
+    # ``blank=False`` still applies to an empty first line: ``first`` means
+    # "indent the first line when it has content", not "always force a
+    # leading indent on empty input" (see #2176).
+    if first and (blank or rv):
         rv = indention + rv
 
     return rv
