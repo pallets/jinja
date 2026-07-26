@@ -138,7 +138,7 @@ You can configure Jinja to look more like Mako:
         variable_start_string="${",
         variable_end_string="}",
         comment_start_string="<%doc>",
-        commend_end_string="</%doc>",
+        comment_end_string="</%doc>",
         line_statement_prefix="%",
         line_comment_prefix="##",
     )

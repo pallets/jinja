@@ -155,7 +155,7 @@ autoescaping better.
 
 You can use "new style" gettext calls by setting
 ``env.newstyle_gettext = True`` or passing ``newstyle=True`` to
-``env.install_translations``. They are fully supported by the Babel
+``env.install_gettext_translations``. They are fully supported by the Babel
 extraction tool, but might not work as expected with other extraction
 tools.
 
