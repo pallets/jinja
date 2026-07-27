@@ -1027,3 +1027,19 @@ class TestTrimBlocks:
         assert tmpl.render() == "    \n\n    "
         tmpl = env.from_string("    <!-- comment +-->\n\n    ")
         assert tmpl.render() == "    \n\n    "
+
+def test_lexer_failure_reports_filename():
+    """A lexer failure should report the template filename.
+
+    Regression test for issue #1688: ``Failure.__call__`` passed the
+    filename as the positional ``name`` argument of ``TemplateSyntaxError``
+    instead of its ``filename`` argument, so ``error.filename`` was ``None``.
+    """
+    env = Environment()
+
+    with pytest.raises(TemplateSyntaxError) as exc_info:
+        # An unclosed comment triggers a lexer Failure. Consuming the
+        # generator with list() forces lexing to actually run.
+        list(env.lex("{# unclosed comment", filename="foo.html"))
+
+    assert exc_info.value.filename == "foo.html"

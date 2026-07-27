@@ -263,7 +263,7 @@ class Failure:
         self.error_class = cls
 
     def __call__(self, lineno: int, filename: str | None) -> "te.NoReturn":
-        raise self.error_class(self.message, lineno, filename)
+        raise self.error_class(self.message, lineno, filename=filename)
 
 
 class Token(t.NamedTuple):
