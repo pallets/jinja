@@ -1028,6 +1028,7 @@ class TestTrimBlocks:
         tmpl = env.from_string("    <!-- comment +-->\n\n    ")
         assert tmpl.render() == "    \n\n    "
 
+
 def test_lexer_failure_reports_filename():
     """A lexer failure should report the template filename.
 
