@@ -861,7 +861,9 @@ def do_indent(
             )
 
     if first:
-        rv = indention + rv
+        # If blank is False, don't indent the first line if it's empty
+        if blank or rv:
+            rv = indention + rv
 
     return rv
 
