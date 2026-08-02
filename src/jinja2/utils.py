@@ -89,10 +89,7 @@ class _PassArg(enum.Enum):
 
     @classmethod
     def from_obj(cls, obj: F) -> t.Optional["_PassArg"]:
-        if hasattr(obj, "jinja_pass_arg"):
-            return obj.jinja_pass_arg  # type: ignore
-
-        return None
+        return getattr(obj, "jinja_pass_arg", None)
 
 
 def internalcode(f: F) -> F:
