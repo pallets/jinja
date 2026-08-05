@@ -835,6 +835,9 @@ def do_indent(
         Blank lines are not indented by default.
 
         Rename the ``indentfirst`` argument to ``first``.
+
+    .. versionchanged:: 3.2
+        An empty first line is not indented when ``blank`` is ``False``.
     """
     if isinstance(width, str):
         indention = width
@@ -849,18 +852,21 @@ def do_indent(
 
     s += newline  # this quirk is necessary for splitlines method
 
+    first_line = ""
+
     if blank:
         rv = (newline + indention).join(s.splitlines())
     else:
         lines = s.splitlines()
-        rv = lines.pop(0)
+        first_line = lines.pop(0)
+        rv = first_line
 
         if lines:
             rv += newline + newline.join(
                 indention + line if line else line for line in lines
             )
 
-    if first:
+    if first and (blank or first_line):
         rv = indention + rv
 
     return rv
