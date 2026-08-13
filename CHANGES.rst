@@ -13,6 +13,11 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   ``meta.find_undeclared_variables`` does not report a name that is assigned
+    by every branch of an ``{% if %}`` chain ending in ``{% else %}``, unless
+    the name is read before it is assigned. A read anywhere in a nested scope,
+    such as a ``{% for %}`` body or a ``{% set %}...{% endset %}`` block,
+    counts as a read before the chain. :issue:`2069`
 
 
 Version 3.1.6

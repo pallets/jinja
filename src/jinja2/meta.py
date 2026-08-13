@@ -49,6 +49,11 @@ def find_undeclared_variables(ast: nodes.Template) -> set[str]:
        This is good to know because the code generator might raise a
        :exc:`TemplateAssertionError` during compilation and as a matter of
        fact this function can currently raise that exception as well.
+
+    .. versionchanged:: 3.2
+        A name that is assigned by every branch of an ``{% if %}`` chain
+        ending in ``{% else %}`` is not reported, unless the name is read
+        before it is assigned.
     """
     codegen = TrackingCodeGenerator(ast.environment)  # type: ignore
     codegen.visit(ast)

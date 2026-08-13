@@ -760,6 +760,81 @@ def test_load_parameter_when_set_in_all_if_branches(env):
     assert tmpl.render(a={"b": 0}) == "01"
 
 
+@pytest.mark.parametrize(
+    "read",
+    [
+        pytest.param("{% for i in [1] %}{{ a.b }}{% endfor %}", id="for"),
+        pytest.param("{% for i in [] %}{% else %}{{ a.b }}{% endfor %}", id="for-else"),
+        pytest.param("{% filter upper %}{{ a.b }}{% endfilter %}", id="filter"),
+        pytest.param("{% with q = 1 %}{{ a.b }}{% endwith %}", id="with"),
+    ],
+)
+def test_load_parameter_when_read_in_nested_scope(env, read):
+    """The read happens in a nested scope, which the frame's symbols do not
+    see, so the name must still be loaded from the context.
+    """
+    tmpl = env.from_string(
+        f"{{% if True %}}{read}{{% set a = 1 %}}"
+        "{% elif False %}{% set a = 2 %}"
+        "{% else %}{% set a = 3 %}{% endif %}"
+        "{{ a }}"
+    )
+    assert tmpl.render(a={"b": 0}) == "01"
+
+
+@pytest.mark.parametrize(
+    ("read", "expect"),
+    [
+        # Statement bodies.
+        pytest.param("{% for i in [1] %}{{ a }}{% endfor %}", "outer", id="for"),
+        pytest.param("{% filter upper %}{{ a }}{% endfilter %}", "OUTER", id="filter"),
+        pytest.param("{% with q = 1 %}{{ a }}{% endwith %}", "outer", id="with"),
+        pytest.param(
+            "{% macro m() %}{{ a }}{% endmacro %}{{ m() }}", "outer", id="macro-body"
+        ),
+        # Expressions the compiler evaluates in a child frame. These are a
+        # bare Name, which is only found by also checking the node itself.
+        pytest.param("{% for i in [1] if a %}{{ i }}{% endfor %}", "1", id="for-test"),
+        pytest.param(
+            "{% macro m(p=a) %}{{ p }}{% endmacro %}{{ m() }}",
+            "outer",
+            id="macro-default",
+        ),
+        pytest.param(
+            "{% macro cm() %}{{ caller() }}{% endmacro %}"
+            "{% call(q=a) cm() %}{{ q }}{% endcall %}",
+            "outer",
+            id="call-default",
+        ),
+        pytest.param(
+            "{% set y | replace('Z', a) %}Z{% endset %}{{ y }}",
+            "outer",
+            id="assign-block-filter",
+        ),
+    ],
+)
+def test_set_in_all_if_branches_keeps_value_read_in_nested_scope(env, read, expect):
+    """The nested read happens before the branches assign the name, so the
+    outer value is still needed.
+    """
+    tmpl = env.from_string(
+        f"{read}|"
+        "{% if b %}{% set a = 'B' %}{% else %}{% set a = 'C' %}{% endif %}{{ a }}"
+    )
+    assert tmpl.render(a="outer", b=True) == f"{expect}|B"
+
+
+def test_set_block_in_all_if_branches_reads_outer_value(env):
+    """``{% set %}...{% endset %}`` is a nested scope, so a branch that reads
+    the name while assigning it still needs the outer value.
+    """
+    tmpl = env.from_string(
+        "{% if b %}{% set a %}{{ a }} on{% endset %}"
+        "{% else %}{% set a %}{{ a }} off{% endset %}{% endif %}{{ a }}"
+    )
+    assert tmpl.render(a="base", b=True) == "base on"
+
+
 @pytest.mark.parametrize("unicode_char", ["\N{FORM FEED}", "\x85"])
 def test_unicode_whitespace(env, unicode_char):
     content = "Lorem ipsum\n" + unicode_char + "\nMore text"
