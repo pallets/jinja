@@ -1215,7 +1215,7 @@ class Template:
         # ``copy.copy`` path (which calls ``cls.__new__(cls)``) fails. Build
         # the copy directly via ``object.__new__`` and share the immutable
         # render-time state.
-        clone: "Template" = object.__new__(type(self))
+        clone: Template = object.__new__(type(self))
         clone.environment = self.environment
         clone.globals = self.globals
         clone.name = self.name
