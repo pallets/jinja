@@ -166,7 +166,8 @@ class TestFilter:
         t = env.from_string("{{ foo|indent(2, false, true) }}")
         assert t.render(foo=text) == '\n  foo bar\n  "baz"\n  '
         t = env.from_string("{{ foo|indent(2, true, false) }}")
-        assert t.render(foo=text) == '  \n  foo bar\n  "baz"\n'
+        # The first line is empty, and blank=False skips empty lines.
+        assert t.render(foo=text) == '\n  foo bar\n  "baz"\n'
         t = env.from_string("{{ foo|indent(2, true, true) }}")
         assert t.render(foo=text) == '  \n  foo bar\n  "baz"\n  '
 
@@ -178,6 +179,21 @@ class TestFilter:
         assert t.render() == "    jinja"
         t = env.from_string('{{ "jinja"|indent(blank=true) }}')
         assert t.render() == "jinja"
+
+    def test_indent_blank_first_line_not_indented_without_blank(self, env):
+        # first=True asks for the first line to be treated like the rest, and
+        # blank=False says empty lines are not indented. An empty first line is
+        # both, and indenting it emits trailing whitespace on an empty line.
+        t = env.from_string("{% filter indent(4, first=True) %}{% endfilter %}")
+        assert t.render() == ""
+        t = env.from_string("{{ foo|indent(2, first=True) }}")
+        assert t.render(foo="\nsecond") == "\n  second"
+        # blank=True still opts the empty first line in.
+        t = env.from_string("{{ foo|indent(2, first=True, blank=True) }}")
+        assert t.render(foo="\nsecond") == "  \n  second"
+        # A non-empty first line is unaffected either way.
+        t = env.from_string("{{ foo|indent(2, first=True) }}")
+        assert t.render(foo="first\nsecond") == "  first\n  second"
 
     def test_indent_markup_input(self, env):
         """

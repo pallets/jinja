@@ -826,7 +826,9 @@ def do_indent(
 
     :param width: Number of spaces, or a string, to indent by.
     :param first: Don't skip indenting the first line.
-    :param blank: Don't skip indenting empty lines.
+    :param blank: Don't skip indenting empty lines. An empty first line is
+        still an empty line, so it is only indented when this is enabled,
+        regardless of ``first``.
 
     .. versionchanged:: 3.0
         ``width`` can be a string.
@@ -860,7 +862,11 @@ def do_indent(
                 indention + line if line else line for line in lines
             )
 
-    if first:
+    # An empty first line is still a blank line, so ``blank=False`` skips it
+    # even though ``first=True`` asked for the first line to be indented.
+    # Indenting it would emit trailing whitespace on an otherwise empty line,
+    # which is the one thing ``blank=False`` exists to avoid.
+    if first and (blank or rv.partition(newline)[0]):
         rv = indention + rv
 
     return rv
