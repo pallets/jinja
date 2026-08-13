@@ -1210,6 +1210,29 @@ class Template:
         )
         return env.from_string(source, template_class=cls)
 
+    def __copy__(self) -> "Template":
+        # ``Template.__new__`` requires a ``source`` argument, so the default
+        # ``copy.copy`` path (which calls ``cls.__new__(cls)``) fails. Build
+        # the copy directly via ``object.__new__`` and share the immutable
+        # render-time state.
+        clone: "Template" = object.__new__(type(self))
+        clone.environment = self.environment
+        clone.globals = self.globals
+        clone.name = self.name
+        clone.filename = self.filename
+        clone.blocks = self.blocks
+        clone.root_render_func = self.root_render_func
+        clone._module = self._module
+        clone._debug_info = self._debug_info
+        clone._uptodate = self._uptodate
+        return clone
+
+    def __deepcopy__(self, memo: dict[int, t.Any]) -> "Template":
+        # Templates hold compiled code, shared globals and render functions
+        # that must not be independently deep-copied. A shallow copy is the
+        # correct behavior here.
+        return self.__copy__()
+
     @classmethod
     def from_code(
         cls,
