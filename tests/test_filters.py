@@ -78,6 +78,13 @@ class TestFilter:
             "[[0, 1, 2, 3], [4, 5, 6, 'X'], [7, 8, 9, 'X']]"
         )
 
+    def test_slice_fill_divisor(self, env):
+        # https://github.com/pallets/jinja2/issues/2118
+        # fill_with must not pad when the slices divide the length evenly.
+        tmpl = env.from_string("{{ foo|slice(4, 'X')|list }}")
+        out = tmpl.render(foo=list(range(4)))
+        assert out == "[[0], [1], [2], [3]]"
+
     def test_escape(self, env):
         tmpl = env.from_string("""{{ '<">&'|escape }}""")
         out = tmpl.render()
