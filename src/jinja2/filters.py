@@ -857,10 +857,11 @@ def do_indent(
 
         if lines:
             rv += newline + newline.join(
-                indention + line if line else line for line in lines
+                indention + line if (line or blank) else line
+                for line in lines
             )
 
-    if first:
+    if first and (blank or rv):
         rv = indention + rv
 
     return rv
