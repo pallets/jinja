@@ -3,6 +3,7 @@ import re
 
 import pytest
 
+from jinja2 import TemplateSyntaxError
 from jinja2 import UndefinedError
 from jinja2.environment import Environment
 from jinja2.loaders import DictLoader
@@ -106,3 +107,25 @@ def test_undefined_import_curly_name():
     # that `{bad}` is being interpreted as an f-string. It must be escaped.
     with pytest.raises(UndefinedError):
         env.get_template("{bad}").render()
+
+
+def test_generated_python_syntaxerror_becomes_template_syntax_error():
+    """Fuzzed templates can parse but still fail Python compile().
+
+    ``from_string`` / ``compile`` should raise :exc:`TemplateSyntaxError`,
+    not a raw :exc:`SyntaxError`. See :issue:`2092`.
+    """
+    env = Environment()
+    source = '*{"\n{{()' + ("-" * 250) + "Q-----------(true) }}\n"
+    with pytest.raises(TemplateSyntaxError) as exc_info:
+        env.from_string(source)
+    assert isinstance(exc_info.value.__cause__, SyntaxError)
+
+    with pytest.raises(TemplateSyntaxError):
+        env.compile(source)
+
+
+def test_parser_template_syntax_error_unchanged():
+    env = Environment()
+    with pytest.raises(TemplateSyntaxError):
+        env.from_string("{% if %}....{% endif %}")

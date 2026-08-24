@@ -13,6 +13,8 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   Translate Python ``SyntaxError`` from compiling generated template
+    code into :exc:`~jinja2.TemplateSyntaxError`. :issue:`2092`
 
 
 Version 3.1.6

@@ -703,9 +703,25 @@ class Environment:
         """Internal hook that can be overridden to hook a different compile
         method in.
 
+        Python may reject generated code that passed the Jinja parser
+        (for example nesting that exceeds ``sys.getrecursionlimit()``).
+        Translate those :exc:`SyntaxError` failures into
+        :exc:`TemplateSyntaxError` so callers of :meth:`compile` and
+        :meth:`from_string` see one template exception type.
+
         .. versionadded:: 2.5
+        .. versionchanged:: 3.2
+            Wrap :exc:`SyntaxError` from :func:`compile` as
+            :exc:`TemplateSyntaxError`.
         """
-        return compile(source, filename, "exec")
+        try:
+            return compile(source, filename, "exec")
+        except SyntaxError as e:
+            raise TemplateSyntaxError(
+                e.msg or "invalid generated Python",
+                e.lineno or 1,
+                filename=filename,
+            ) from e
 
     @typing.overload
     def compile(
@@ -766,7 +782,12 @@ class Environment:
             if filename is None:
                 filename = "<template>"
             return self._compile(source, filename)
-        except TemplateSyntaxError:
+        except TemplateSyntaxError as e:
+            # Generated-Python SyntaxError is already TemplateSyntaxError
+            # from _compile. Skip traceback rewrite against the Jinja
+            # source; the line number belongs to the generated module.
+            if isinstance(e.__cause__, SyntaxError):
+                raise
             self.handle_exception(source=source_hint)
 
     def compile_expression(
