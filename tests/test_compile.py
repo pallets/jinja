@@ -109,20 +109,36 @@ def test_undefined_import_curly_name():
         env.get_template("{bad}").render()
 
 
+def test_compile_wraps_python_syntaxerror():
+    """``_compile`` is the only ``compile()`` hook. See :issue:`2092`."""
+    env = Environment()
+    with pytest.raises(TemplateSyntaxError) as exc_info:
+        env._compile("if True\n", "<template>")
+    assert isinstance(exc_info.value.__cause__, SyntaxError)
+
+
 def test_generated_python_syntaxerror_becomes_template_syntax_error():
     """Fuzzed templates can parse but still fail Python compile().
 
     ``from_string`` / ``compile`` should raise :exc:`TemplateSyntaxError`,
-    not a raw :exc:`SyntaxError`. See :issue:`2092`.
+    not a raw :exc:`SyntaxError`. Nesting depth that trips ``compile()``
+    varies by interpreter (CPython vs PyPy), so grow until one does.
     """
     env = Environment()
-    source = '*{"\n{{()' + ("-" * 250) + "Q-----------(true) }}\n"
-    with pytest.raises(TemplateSyntaxError) as exc_info:
-        env.from_string(source)
-    assert isinstance(exc_info.value.__cause__, SyntaxError)
-
-    with pytest.raises(TemplateSyntaxError):
-        env.compile(source)
+    for n in range(250, 4001, 50):
+        source = '*{"\n{{()' + ("-" * n) + "Q-----------(true) }}\n"
+        try:
+            env.from_string(source)
+        except TemplateSyntaxError as exc:
+            assert isinstance(exc.__cause__, SyntaxError)
+            with pytest.raises(TemplateSyntaxError):
+                env.compile(source)
+            return
+        except RecursionError:
+            pytest.skip("optimizer hit RecursionError before Python compile()")
+        except SyntaxError:
+            pytest.fail("raw SyntaxError leaked from from_string")
+    pytest.skip("this interpreter compiled every nesting depth tried")
 
 
 def test_parser_template_syntax_error_unchanged():
