@@ -1582,9 +1582,33 @@ class TemplateStream:
         self._gen = gen
         self.disable_buffering()
 
+    @typing.overload
     def dump(
         self,
-        fp: str | t.IO[bytes],
+        fp: str,
+        encoding: str | None = None,
+        errors: str | None = "strict",
+    ) -> None: ...
+
+    @typing.overload
+    def dump(
+        self,
+        fp: t.IO[str],
+        encoding: None = None,
+        errors: str | None = "strict",
+    ) -> None: ...
+
+    @typing.overload
+    def dump(
+        self,
+        fp: t.IO[bytes],
+        encoding: str,
+        errors: str | None = "strict",
+    ) -> None: ...
+
+    def dump(
+        self,
+        fp: str | t.IO[t.Any],
         encoding: str | None = None,
         errors: str | None = "strict",
     ) -> None:
@@ -1595,6 +1619,10 @@ class TemplateStream:
         Example usage::
 
             Template('Hello {{ name }}!').stream(name='foo').dump('hello.html')
+
+        .. versionchanged:: 3.2
+            The ``fp`` parameter distinguishes text and binary file-like objects
+            for type checkers.
         """
         close = False
 

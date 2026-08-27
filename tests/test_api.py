@@ -1,3 +1,4 @@
+import io
 import shutil
 import tempfile
 from pathlib import Path
@@ -249,6 +250,14 @@ class TestStreaming:
             stream = tmpl.stream()
             stream.dump(str(tmp / "dump.txt"), "utf-8")
             assert (tmp / "dump.txt").read_bytes() == b"\xe2\x9c\x93"
+
+            text_output = io.StringIO()
+            env.from_string("text").stream().dump(text_output)
+            assert text_output.getvalue() == "text"
+
+            binary_output = io.BytesIO()
+            env.from_string("binary").stream().dump(binary_output, "utf-8")
+            assert binary_output.getvalue() == b"binary"
         finally:
             shutil.rmtree(tmp)
 
