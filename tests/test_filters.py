@@ -189,6 +189,16 @@ class TestFilter:
         t = env.from_string("{{ 'jinja\nflask'|indent(width='>>> ', first=True) }}")
         assert t.render() == ">>> jinja\n>>> flask"
 
+    def test_indent_first_does_not_indent_a_wholly_blank_result(self, env):
+        """first=True indents the first line of actual content, but an empty
+        string has no first line to indent -- it should stay empty rather
+        than become bare trailing whitespace (blank still controls whether a
+        blank first line *within* longer content gets indented)."""
+        t = env.from_string("{% filter indent(4, first=True) %}{% endfilter %}")
+        assert t.render() == ""
+        t = env.from_string('{{ ""|indent(4, first=True) }}')
+        assert t.render() == ""
+
     @pytest.mark.parametrize(
         ("value", "expect"),
         (
