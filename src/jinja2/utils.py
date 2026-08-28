@@ -293,8 +293,8 @@ def urlize(
         # Unlike lead, which is anchored to the start of the string,
         # need to check that the string ends with any of the characters
         # before trying to match all of them, to avoid backtracking.
-        if middle.endswith((")", ">", ".", ",", "\n", "&gt;")):
-            match = re.search(r"([)>.,\n]|&gt;)+$", middle)
+        if middle.endswith((")", ">", ".", ",", "!", "?", ";", ":", "\n", "&gt;")):
+            match = re.search(r"([)>.,!?;:\n]|&gt;)+$", middle)
 
             if match:
                 tail = match.group()

@@ -372,6 +372,14 @@ class TestFilter:
         assert tmpl.render() == (
             'foo <a href="mailto:email@example.com">email@example.com</a> bar'
         )
+        tmpl = env.from_string('{{ "Check https://example.com!"|urlize }}')
+        assert tmpl.render() == (
+            'Check <a href="https://example.com" rel="noopener">https://example.com</a>!'
+        )
+        tmpl = env.from_string('{{ "Did you visit https://example.com?"|urlize }}')
+        assert tmpl.render() == (
+            'Did you visit <a href="https://example.com" rel="noopener">https://example.com</a>?'
+        )
 
     def test_urlize_rel_policy(self):
         env = Environment()
