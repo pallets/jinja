@@ -741,6 +741,17 @@ class TestFilter:
         assert test_list.render(users=users) == "lennon, edwards, None, ['smith', 'x']"
         assert test_str.render(users=users) == "lennon, edwards, None, "
 
+    def test_map_default_none(self, env):
+        # An explicit ``default=None`` must substitute missing attributes
+        # with ``None``, distinct from passing no ``default`` at all (which
+        # leaves them ``Undefined``).
+        tmpl_explicit = env.from_string(
+            '{{ [{}]|map(attribute="foo", default=None)|list }}'
+        )
+        tmpl_implicit = env.from_string('{{ [{}]|map(attribute="foo")|list }}')
+        assert tmpl_explicit.render() == "[None]"
+        assert tmpl_implicit.render() == "[Undefined]"
+
     def test_simple_select(self, env):
         env = Environment()
         tmpl = env.from_string('{{ [1, 2, 3, 4, 5]|select("odd")|join("|") }}')

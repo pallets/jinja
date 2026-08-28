@@ -55,11 +55,17 @@ def ignore_case(value: V) -> V:
     return value
 
 
+# Distinguishes "no default was given" from an explicitly passed
+# ``default=None`` (or any other falsy default), which is otherwise
+# indistinguishable from ``None`` itself.
+_no_default: t.Any = object()
+
+
 def make_attrgetter(
     environment: "Environment",
     attribute: str | int | None,
     postprocess: t.Callable[[t.Any], t.Any] | None = None,
-    default: t.Any | None = None,
+    default: t.Any = _no_default,
 ) -> t.Callable[[t.Any], t.Any]:
     """Returns a callable that looks up the given attribute from a
     passed object with the rules of the environment.  Dots are allowed
@@ -72,7 +78,7 @@ def make_attrgetter(
         for part in parts:
             item = environment.getitem(item, part)
 
-            if default is not None and isinstance(item, Undefined):
+            if default is not _no_default and isinstance(item, Undefined):
                 item = default
 
         if postprocess is not None:
@@ -1199,7 +1205,7 @@ def sync_do_groupby(
     environment: "Environment",
     value: "t.Iterable[V]",
     attribute: str | int,
-    default: t.Any | None = None,
+    default: t.Any = _no_default,
     case_sensitive: bool = False,
 ) -> "list[_GroupTuple]":
     """Group a sequence of objects by an attribute using Python's
@@ -1248,6 +1254,10 @@ def sync_do_groupby(
     will have two values. This can be disabled by passing
     ``case_sensitive=True``.
 
+    .. versionchanged:: 3.2.0
+        ``default=None`` is no longer treated the same as not passing
+        ``default`` at all.
+
     .. versionchanged:: 3.1
         Added the ``case_sensitive`` parameter. Sorting and grouping is
         case-insensitive by default, matching other filters that do
@@ -1283,7 +1293,7 @@ async def do_groupby(
     environment: "Environment",
     value: "t.AsyncIterable[V] | t.Iterable[V]",
     attribute: str | int,
-    default: t.Any | None = None,
+    default: t.Any = _no_default,
     case_sensitive: bool = False,
 ) -> "list[_GroupTuple]":
     expr = make_attrgetter(
@@ -1484,6 +1494,10 @@ def sync_do_map(
         (u.username for u in users)
         (getattr(u, "username", "Anonymous") for u in users)
         (do_lower(x) for x in titles)
+
+    .. versionchanged:: 3.2.0
+        ``default=None`` is no longer treated the same as not passing
+        ``default`` at all.
 
     .. versionchanged:: 2.11.0
         Added the ``default`` parameter.
@@ -1720,7 +1734,7 @@ def prepare_map(
 ) -> t.Callable[[t.Any], t.Any]:
     if not args and "attribute" in kwargs:
         attribute = kwargs.pop("attribute")
-        default = kwargs.pop("default", None)
+        default = kwargs.pop("default", _no_default)
 
         if kwargs:
             raise FilterArgumentError(
