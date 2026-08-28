@@ -381,7 +381,6 @@ class TestFilter:
             'Did you visit <a href="http://example.com" rel="noopener">http://example.com</a>?'
         )
 
-
     def test_urlize_rel_policy(self):
         env = Environment()
         env.policies["urlize.rel"] = None
