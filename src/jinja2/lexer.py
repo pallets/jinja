@@ -27,7 +27,7 @@ _lexer_cache: t.MutableMapping[tuple, "Lexer"] = LRUCache(50)  # type: ignore
 whitespace_re = re.compile(r"\s+")
 newline_re = re.compile(r"(\r\n|\r|\n)")
 string_re = re.compile(
-    r"('([^'\\]*(?:\\.[^'\\]*)*)'" r'|"([^"\\]*(?:\\.[^"\\]*)*)")', re.S
+    r"('(?=([^'\\]*(?:\\.[^'\\]*)*))\2'" r'|"(?=([^"\\]*(?:\\.[^"\\]*)*))\3")', re.S
 )
 integer_re = re.compile(
     r"""

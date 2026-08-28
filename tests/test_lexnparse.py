@@ -95,6 +95,13 @@ class TestLexer:
             assert tmpl.render() == char
         assert env.from_string('{{ "\N{HOT SPRINGS}" }}').render() == "\u2668"
 
+    def test_unclosed_string_with_escapes(self, env):
+        # An unterminated string with many escape sequences must raise a syntax
+        # error without excessive backtracking in the lexer's string regex.
+        # https://github.com/pallets/jinja/issues/2109
+        source = "{{ '" + ("\\a" + "b" * 64) * 64 + "c"
+        pytest.raises(TemplateSyntaxError, env.from_string, source)
+
     def test_bytefallback(self, env):
         from pprint import pformat
 

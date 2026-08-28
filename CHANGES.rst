@@ -13,6 +13,8 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   Reduce lexer backtracking when parsing an unclosed string with many
+    escape sequences. :issue:`2109`
 
 
 Version 3.1.6
