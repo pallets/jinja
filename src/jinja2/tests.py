@@ -202,7 +202,7 @@ def test_iterable(value: t.Any) -> bool:
 
 def test_escaped(value: t.Any) -> bool:
     """Check if the value is escaped."""
-    return hasattr(value, "__html__")
+    return not isinstance(value, Undefined) and hasattr(value, "__html__")
 
 
 def test_in(value: t.Any, seq: t.Container[t.Any]) -> bool:
