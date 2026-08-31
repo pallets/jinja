@@ -172,8 +172,7 @@ class TestTestsCase:
     def test_escaped_chainable_undefined(self):
         env = Environment(undefined=ChainableUndefined, autoescape=True)
         tmpl = env.from_string(
-            "{{ missing is escaped }}|{{ parent.child is escaped }}"
-            "|{{ y is escaped }}"
+            "{{ missing is escaped }}|{{ parent.child is escaped }}|{{ y is escaped }}"
         )
         assert tmpl.render(parent={}, y=Markup("ok")) == "False|False|True"
 
