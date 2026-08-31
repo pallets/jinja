@@ -512,10 +512,13 @@ class LRUCache:
         Raise a `KeyError` if it does not exist.
         """
         with self._wlock:
+            # Raise KeyError for unhashable keys before any comparison operations.
             try:
-                rv = self._mapping[key]
+                hash(key)
             except TypeError:
                 raise KeyError(key) from None
+
+            rv = self._mapping[key]
 
             if self._queue[-1] != key:
                 try:
@@ -536,7 +539,10 @@ class LRUCache:
         """
         with self._wlock:
             # Raise KeyError for unhashable keys before any queue mutations.
-            hash(key)
+            try:
+                hash(key)
+            except TypeError:
+                raise KeyError(key)
 
             # Check if key is already present. Guard against unhashable keys
             # that compare equal (Python 3.14: tuple with dict raises TypeError).
