@@ -542,15 +542,9 @@ class LRUCache:
             try:
                 hash(key)
             except TypeError:
-                raise KeyError(key)
+                raise KeyError(key) from None
 
-            # Check if key is already present. Guard against unhashable keys
-            # that compare equal (Python 3.14: tuple with dict raises TypeError).
-            try:
-                in_mapping = key in self._mapping
-            except TypeError:
-                in_mapping = False
-
+            in_mapping = key in self._mapping
             if in_mapping:
                 self._remove(key)
             elif len(self._mapping) == self.capacity:
