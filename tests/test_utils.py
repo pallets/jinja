@@ -103,6 +103,26 @@ class TestLRUCache:
         assert d.setdefault("b", 2) == 2
         assert len(d) == 2
 
+    def test_unhashable_key_getitem(self):
+        d = LRUCache(3)
+        d["a"] = 1
+        with pytest.raises(KeyError):
+            d[("tuple", {"dict": 1})]
+
+    def test_unhashable_key_setitem(self):
+        d = LRUCache(3)
+        d["a"] = 1
+        with pytest.raises(KeyError):
+            d[("tuple", {"dict": 1})] = 2
+
+    def test_unhashable_key_eviction(self):
+        d = LRUCache(2)
+        d["a"] = 1
+        d["b"] = 2
+        with pytest.raises(KeyError):
+            d[("tuple", {"dict": 3})] = 3
+        assert list(d.keys()) == ["a", "b"]
+
 
 class TestHelpers:
     def test_object_type_repr(self):
