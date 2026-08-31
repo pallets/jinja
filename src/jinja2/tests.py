@@ -201,8 +201,16 @@ def test_iterable(value: t.Any) -> bool:
 
 
 def test_escaped(value: t.Any) -> bool:
-    """Check if the value is escaped."""
-    return hasattr(value, "__html__")
+    """Check if the value is escaped (marked as safe HTML).
+
+    Undefined values are not treated as escaped, even when they implement
+    ``__html__`` so they can render as empty markup. That includes
+    :class:`~jinja2.ChainableUndefined`.
+
+    .. versionchanged:: 3.2
+        Returns false for :class:`~jinja2.Undefined` values.
+    """
+    return hasattr(value, "__html__") and not isinstance(value, Undefined)
 
 
 def test_in(value: t.Any, seq: t.Container[t.Any]) -> bool:

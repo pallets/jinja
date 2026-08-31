@@ -335,6 +335,7 @@ class TestUndefined:
         pytest.raises(UndefinedError, env.from_string("{{ missing - 1}}").render)
 
         # The following tests ensure subclass functionality works as expected
+        assert env.from_string("{{ missing is escaped }}").render() == "False"
         assert env.from_string('{{ missing.bar["baz"] }}').render() == ""
         assert env.from_string('{{ foo.bar["baz"]._undefined_name }}').render() == "foo"
         assert (

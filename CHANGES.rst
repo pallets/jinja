@@ -13,6 +13,10 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   The ``escaped`` test is false for undefined values, including
+    :class:`~jinja2.ChainableUndefined`. ``ChainableUndefined`` implements
+    ``__html__`` so it can render as empty markup, which previously made
+    ``is escaped`` true. :issue:`2244`
 
 
 Version 3.1.6
