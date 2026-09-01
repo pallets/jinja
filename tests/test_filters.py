@@ -77,6 +77,9 @@ class TestFilter:
             "[[0, 1, 2, 3], [4, 5, 6], [7, 8, 9]]|"
             "[[0, 1, 2, 3], [4, 5, 6, 'X'], [7, 8, 9, 'X']]"
         )
+        tmpl_even = env.from_string("{{ foo|slice(4, 'X')|list }}")
+        out_even = tmpl_even.render(foo=[1, 2, 3, 4])
+        assert out_even == "[[1], [2], [3], [4]]"
 
     def test_escape(self, env):
         tmpl = env.from_string("""{{ '<">&'|escape }}""")
