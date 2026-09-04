@@ -741,6 +741,17 @@ class TestFilter:
         assert test_list.render(users=users) == "lennon, edwards, None, ['smith', 'x']"
         assert test_str.render(users=users) == "lennon, edwards, None, "
 
+        test_none = env.from_string(
+            '{{ users|map(attribute="lastname", default=none)|list }}'
+        )
+        assert test_none.render(users=users) == "['lennon', 'edwards', None, None]"
+
+        strict_env = Environment(undefined=StrictUndefined)
+        tmpl_strict = strict_env.from_string(
+            '{{ users|map(attribute="lastname", default=none)|list }}'
+        )
+        assert tmpl_strict.render(users=users) == "['lennon', 'edwards', None, None]"
+
     def test_simple_select(self, env):
         env = Environment()
         tmpl = env.from_string('{{ [1, 2, 3, 4, 5]|select("odd")|join("|") }}')
