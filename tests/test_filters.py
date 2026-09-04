@@ -172,6 +172,8 @@ class TestFilter:
 
     def test_indent(self, env):
         self._test_indent_multiline_template(env)
+        t = env.from_string("{{ ''|indent(first=true) }}")
+        assert t.render() == ""
         t = env.from_string('{{ "jinja"|indent }}')
         assert t.render() == "jinja"
         t = env.from_string('{{ "jinja"|indent(first=true) }}')
