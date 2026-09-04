@@ -13,6 +13,9 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   The ``slice`` filter does not append extra items when the length of the
+    iterable is divisible by the slice count and ``fill_with`` is provided.
+    :issue:`2118`
 
 
 Version 3.1.6

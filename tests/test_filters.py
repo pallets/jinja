@@ -78,6 +78,12 @@ class TestFilter:
             "[[0, 1, 2, 3], [4, 5, 6, 'X'], [7, 8, 9, 'X']]"
         )
 
+        tmpl_divisible = env.from_string("{{ foo|slice(4, 'foo')|list }}")
+        assert tmpl_divisible.render(foo=[1, 2, 3, 4]) == "[[1], [2], [3], [4]]"
+
+        tmpl_divisible_3 = env.from_string("{{ foo|slice(3, 'X')|list }}")
+        assert tmpl_divisible_3.render(foo=list(range(6))) == "[[0, 1], [2, 3], [4, 5]]"
+
     def test_escape(self, env):
         tmpl = env.from_string("""{{ '<">&'|escape }}""")
         out = tmpl.render()

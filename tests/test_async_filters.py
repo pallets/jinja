@@ -265,6 +265,9 @@ def test_slice(env_async, items):
         "[[0, 1, 2, 3], [4, 5, 6, 'X'], [7, 8, 9, 'X']]"
     )
 
+    tmpl_divisible = env_async.from_string("{{ [1, 2, 3, 4]|slice(4, 'foo')|list }}")
+    assert tmpl_divisible.render() == "[[1], [2], [3], [4]]"
+
 
 def test_unique_with_async_gen(env_async):
     items = ["a", "b", "c", "c", "a", "d", "z"]
