@@ -644,6 +644,10 @@ def htmlsafe_json_dumps(
     This is available in templates as the ``|tojson`` filter.
 
     The following characters are escaped: ``<``, ``>``, ``&``, ``'``.
+    Additionally, the Unicode line and paragraph separators ``\u2028`` and
+    ``\u2029`` are escaped, since JavaScript treats them as line terminators
+    and they would otherwise allow a string to break out of a ``<script>``
+    block.
 
     The returned string is safe to render in HTML documents and
     ``<script>`` tags. The exception is in HTML attributes that are
@@ -671,6 +675,8 @@ def htmlsafe_json_dumps(
         .replace(">", "\\u003e")
         .replace("&", "\\u0026")
         .replace("'", "\\u0027")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
     )
 
 

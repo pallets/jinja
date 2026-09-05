@@ -828,6 +828,20 @@ class TestFilter:
         env.policies["json.dumps_kwargs"] = {"foo": "bar"}
         assert t.render(x=23) == "42"
 
+    def test_json_dump_escapes_line_separators(self):
+        # U+2028 (LINE SEPARATOR) and U+2029 (PARAGRAPH SEPARATOR) are line
+        # terminators in JavaScript. When json.dumps emits raw Unicode
+        # (ensure_ascii=False) they must still be escaped so the string cannot
+        # break out of a <script> block (mirrors Django's json_script).
+        env = Environment(autoescape=True)
+        env.policies["json.dumps_kwargs"] = {"ensure_ascii": False}
+        t = env.from_string("{{ x|tojson }}")
+        out = t.render(x="a\u2028b\u2029c")
+        assert "\u2028" not in out
+        assert "\u2029" not in out
+        assert "\\u2028" in out
+        assert "\\u2029" in out
+
     def test_wordwrap(self, env):
         env.newline_sequence = "\n"
         t = env.from_string("{{ s|wordwrap(20) }}")
