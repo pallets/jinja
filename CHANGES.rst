@@ -13,6 +13,11 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   The ``|tojson`` filter now escapes the Unicode line separator (``U+2028``)
+    and paragraph separator (``U+2029``) characters so its output cannot
+    break out of a ``<script>`` block when ``json.dumps`` is configured
+    with ``ensure_ascii=False``.
+    :pr:`2266`
 
 
 Version 3.1.6
