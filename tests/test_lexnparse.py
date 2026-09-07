@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 
 from jinja2 import Environment
@@ -94,6 +96,13 @@ class TestLexer:
             tmpl = env.from_string(f"{{{{ {char!r} }}}}")
             assert tmpl.render() == char
         assert env.from_string('{{ "\N{HOT SPRINGS}" }}').render() == "\u2668"
+
+    def test_unknown_escape_sequence_no_warning(self, env):
+        # gh-1156: unknown escapes (e.g. regex fragments) must not emit an
+        # internal DeprecationWarning from the lexer, and keep their value.
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            assert env.from_string(r'{{ "\d" }}').render() == r"\d"
 
     def test_bytefallback(self, env):
         from pprint import pformat
