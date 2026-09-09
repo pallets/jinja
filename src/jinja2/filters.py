@@ -831,6 +831,10 @@ def do_indent(
     .. versionchanged:: 3.0
         ``width`` can be a string.
 
+    .. versionchanged:: 3.2
+        ``first=True`` with ``blank=False`` no longer indents an empty
+        first line (including empty input).
+
     .. versionchanged:: 2.10
         Blank lines are not indented by default.
 
@@ -860,7 +864,8 @@ def do_indent(
                 indention + line if line else line for line in lines
             )
 
-    if first:
+    if first and (blank or rv.split(newline, 1)[0]):
+        # Honor blank=False for an empty first line (including empty input).
         rv = indention + rv
 
     return rv

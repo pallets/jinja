@@ -166,7 +166,7 @@ class TestFilter:
         t = env.from_string("{{ foo|indent(2, false, true) }}")
         assert t.render(foo=text) == '\n  foo bar\n  "baz"\n  '
         t = env.from_string("{{ foo|indent(2, true, false) }}")
-        assert t.render(foo=text) == '  \n  foo bar\n  "baz"\n'
+        assert t.render(foo=text) == '\n  foo bar\n  "baz"\n'
         t = env.from_string("{{ foo|indent(2, true, true) }}")
         assert t.render(foo=text) == '  \n  foo bar\n  "baz"\n  '
 
@@ -188,6 +188,19 @@ class TestFilter:
     def test_indent_width_string(self, env):
         t = env.from_string("{{ 'jinja\nflask'|indent(width='>>> ', first=True) }}")
         assert t.render() == ">>> jinja\n>>> flask"
+
+    def test_indent_first_empty_honors_blank(self, env):
+        """first=True must still honor blank=False for an empty first line."""
+        t = env.from_string("{% filter indent(4, first=True) %}{% endfilter %}")
+        assert t.render() == ""
+        t = env.from_string('{{ ""|indent(4, first=True) }}')
+        assert t.render() == ""
+        t = env.from_string('{{ ""|indent(4, first=True, blank=True) }}')
+        assert t.render() == "    "
+        t = env.from_string("{{ '\\nfoo'|indent(2, true, false) }}")
+        assert t.render() == "\n  foo"
+        t = env.from_string("{{ 'x\\n\\ny'|indent(2, true, false) }}")
+        assert t.render() == "  x\n\n  y"
 
     @pytest.mark.parametrize(
         ("value", "expect"),
