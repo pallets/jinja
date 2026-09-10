@@ -1,3 +1,5 @@
+import copy
+
 import pytest
 
 from jinja2 import DictLoader
@@ -11,6 +13,13 @@ from jinja2.utils import pass_context
 
 
 class TestCorner:
+    def test_template_copy(self):
+        template = Template("Hello {{ name }}")
+
+        assert copy.copy(template) is template
+        assert copy.deepcopy(template) is template
+        assert template.render(name="world") == "Hello world"
+
     def test_assigned_scoping(self, env):
         t = env.from_string(
             """

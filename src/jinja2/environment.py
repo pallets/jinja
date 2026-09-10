@@ -1210,6 +1210,12 @@ class Template:
         )
         return env.from_string(source, template_class=cls)
 
+    def __copy__(self) -> "Template":
+        return self
+
+    def __deepcopy__(self, memo: dict[int, t.Any]) -> "Template":
+        return self
+
     @classmethod
     def from_code(
         cls,
