@@ -6,6 +6,8 @@ Version 3.2.0
 Unreleased
 
 -   Drop support for Python 3.7, 3.8, and 3.9.
+-   The ``indent`` filter does not indent an empty first line when ``blank`` is
+    ``False``.
 -   Update minimum MarkupSafe version to >= 3.0.
 -   Update minimum Babel version to >= 2.17.
 -   Deprecate the ``__version__`` attribute. Use feature detection or
