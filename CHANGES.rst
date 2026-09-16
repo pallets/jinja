@@ -13,6 +13,9 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   The ``urlencode`` filter treats mapping types such as
+    :class:`~collections.UserDict` as mappings rather than iterating their
+    keys as ``(key, value)`` pairs. :issue:`2269`
 
 
 Version 3.1.6

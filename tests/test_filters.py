@@ -1,5 +1,7 @@
 import random
 from collections import namedtuple
+from collections import UserDict
+from types import MappingProxyType
 
 import pytest
 from markupsafe import Markup
@@ -686,6 +688,11 @@ class TestFilter:
             ({0: 1}, "0=1"),
             ([("a b/c", "a b/c")], "a+b%2Fc=a+b%2Fc"),
             ("a b/c", "a%20b/c"),
+            (UserDict({"Aa": "PersonA@123.com"}), "Aa=PersonA%40123.com"),
+            (
+                MappingProxyType({"Aa": "a@b.com", "Bb": "c@d.com"}),
+                "Aa=a%40b.com&amp;Bb=c%40d.com",
+            ),
         ],
     )
     def test_urlencode(self, value, expect):

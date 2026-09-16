@@ -153,7 +153,7 @@ def do_urlencode(
     string, or :func:`urllib.parse.urlencode` for a dict or iterable.
 
     :param value: Data to quote. A string will be quoted directly. A
-        dict or iterable of ``(key, value)`` pairs will be joined as a
+        mapping or iterable of ``(key, value)`` pairs will be joined as a
         query string.
 
     When given a string, "/" is not quoted. HTTP servers treat "/" and
@@ -161,11 +161,13 @@ def do_urlencode(
     ``|replace("/", "%2F")`` filter.
 
     .. versionadded:: 2.7
+    .. versionchanged:: 3.2
+        Accept any :class:`collections.abc.Mapping`, not only :class:`dict`.
     """
     if isinstance(value, str) or not isinstance(value, abc.Iterable):
         return url_quote(value)
 
-    if isinstance(value, dict):
+    if isinstance(value, abc.Mapping):
         items: t.Iterable[tuple[str, t.Any]] = value.items()
     else:
         items = value  # type: ignore
