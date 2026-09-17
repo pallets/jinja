@@ -1,6 +1,6 @@
 import random
-from collections import UserDict
 from collections import namedtuple
+from collections import UserDict
 
 import pytest
 from markupsafe import Markup
