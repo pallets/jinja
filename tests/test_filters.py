@@ -1,4 +1,5 @@
 import random
+from collections import UserDict
 from collections import namedtuple
 
 import pytest
@@ -686,6 +687,8 @@ class TestFilter:
             ({0: 1}, "0=1"),
             ([("a b/c", "a b/c")], "a+b%2Fc=a+b%2Fc"),
             ("a b/c", "a%20b/c"),
+            (UserDict({"f": 1}), "f=1"),
+            (UserDict({"Aa": "PersonA@123.com"}), "Aa=PersonA%40123.com"),
         ],
     )
     def test_urlencode(self, value, expect):

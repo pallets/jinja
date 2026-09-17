@@ -13,6 +13,7 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   Support arbitrary mapping types in the ``|urlencode`` filter. :issue:`2269`
 
 
 Version 3.1.6
