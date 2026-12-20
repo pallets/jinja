@@ -21,6 +21,7 @@ from .async_utils import auto_to_list
 from .exceptions import FilterArgumentError
 from .runtime import Undefined
 from .utils import htmlsafe_json_dumps
+from .utils import missing
 from .utils import pass_context
 from .utils import pass_environment
 from .utils import pass_eval_context
@@ -59,7 +60,7 @@ def make_attrgetter(
     environment: "Environment",
     attribute: str | int | None,
     postprocess: t.Callable[[t.Any], t.Any] | None = None,
-    default: t.Any | None = None,
+    default: t.Any | None = missing,
 ) -> t.Callable[[t.Any], t.Any]:
     """Returns a callable that looks up the given attribute from a
     passed object with the rules of the environment.  Dots are allowed
@@ -72,7 +73,7 @@ def make_attrgetter(
         for part in parts:
             item = environment.getitem(item, part)
 
-            if default is not None and isinstance(item, Undefined):
+            if default is not missing and isinstance(item, Undefined):
                 item = default
 
         if postprocess is not None:
@@ -1199,7 +1200,7 @@ def sync_do_groupby(
     environment: "Environment",
     value: "t.Iterable[V]",
     attribute: str | int,
-    default: t.Any | None = None,
+    default: t.Any | None = missing,
     case_sensitive: bool = False,
 ) -> "list[_GroupTuple]":
     """Group a sequence of objects by an attribute using Python's
@@ -1283,7 +1284,7 @@ async def do_groupby(
     environment: "Environment",
     value: "t.AsyncIterable[V] | t.Iterable[V]",
     attribute: str | int,
-    default: t.Any | None = None,
+    default: t.Any | None = missing,
     case_sensitive: bool = False,
 ) -> "list[_GroupTuple]":
     expr = make_attrgetter(
@@ -1443,7 +1444,7 @@ def sync_do_map(
     value: t.Iterable[t.Any],
     *,
     attribute: str = ...,
-    default: t.Any | None = None,
+    default: t.Any | None = missing,
 ) -> t.Iterable[t.Any]: ...
 
 
@@ -1513,7 +1514,7 @@ def do_map(
     value: t.AsyncIterable[t.Any] | t.Iterable[t.Any],
     *,
     attribute: str = ...,
-    default: t.Any | None = None,
+    default: t.Any | None = missing,
 ) -> t.Iterable[t.Any]: ...
 
 
@@ -1720,7 +1721,10 @@ def prepare_map(
 ) -> t.Callable[[t.Any], t.Any]:
     if not args and "attribute" in kwargs:
         attribute = kwargs.pop("attribute")
-        default = kwargs.pop("default", None)
+        if "default" in kwargs:
+            default = kwargs.pop("default")
+        else:
+            default = missing
 
         if kwargs:
             raise FilterArgumentError(
