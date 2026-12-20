@@ -4,6 +4,10 @@ from markupsafe import Markup
 from jinja2 import Environment
 from jinja2 import TemplateAssertionError
 from jinja2 import TemplateRuntimeError
+from jinja2.runtime import ChainableUndefined
+from jinja2.runtime import DebugUndefined
+from jinja2.runtime import StrictUndefined
+from jinja2.runtime import Undefined
 
 
 class MyDict(dict):
@@ -163,10 +167,31 @@ class TestTestsCase:
         tmpl = env.from_string("{{ foo is sameas none }}")
         assert tmpl.render(foo=None) == "True"
 
-    def test_escaped(self, env):
+    @pytest.mark.parametrize(
+        "value,expect",
+        (
+            ("foo", False),
+            (Markup("foo"), True),
+            (None, False),
+            (Undefined(name="foo"), False),
+            (ChainableUndefined(name="foo"), False),
+            (StrictUndefined(name="foo"), False),
+            (DebugUndefined(name="foo"), False),
+        ),
+        ids=(
+            "string",
+            "markup",
+            "none",
+            "undefined",
+            "chainable-undefined",
+            "strict-undefined",
+            "debug-undefined",
+        ),
+    )
+    def test_escaped(self, env, value, expect):
         env = Environment(autoescape=True)
-        tmpl = env.from_string("{{ x is escaped }}|{{ y is escaped }}")
-        assert tmpl.render(x="foo", y=Markup("foo")) == "False|True"
+        tmpl = env.from_string("{{ value is escaped }}")
+        assert tmpl.render(value=value) == str(expect)
 
     def test_greaterthan(self, env):
         tmpl = env.from_string("{{ 1 is greaterthan 0 }}|{{ 0 is greaterthan 1 }}")
