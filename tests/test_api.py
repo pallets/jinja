@@ -160,6 +160,53 @@ class TestExtendedAPI:
             t.render(total=MAX_RANGE + 1)
 
 
+class TestGlobals:
+    def test_render_kwargs_override_globals(self, env):
+        env.globals["foo"] = "global"
+        t = env.from_string("{{ foo }}")
+        assert t.render() == "global"
+        assert t.render(foo="render") == "render"
+
+    def test_globals_layering(self, env):
+        # render kwargs override template globals override environment globals;
+        # each precedence boundary is asserted independently, and a key unique
+        # to each layer must remain resolvable
+        env.globals.update(
+            only_env="env",
+            env_vs_template="env",
+            env_vs_render="env",
+        )
+        t = env.from_string(
+            "{{ only_env }} {{ only_template }} {{ only_render }}"
+            " {{ env_vs_template }} {{ env_vs_render }} {{ template_vs_render }}",
+            globals={
+                "only_template": "template",
+                "env_vs_template": "template",
+                "template_vs_render": "template",
+            },
+        )
+        out = t.render(
+            only_render="render",
+            env_vs_render="render",
+            template_vs_render="render",
+        )
+        assert out == "env template render template render render"
+
+    def test_environment_globals_change_after_template_created(self, env):
+        # changes to the environment globals must stay visible to templates
+        # that were created before the change
+        t = env.from_string("{{ foo }}")
+        env.globals["foo"] = "added later"
+        assert t.render() == "added later"
+
+    def test_template_globals_do_not_mutate_environment(self, env):
+        env.globals["foo"] = "env"
+        t = env.from_string("{{ foo }}", globals={"foo": "template"})
+        assert t.render() == "template"
+        assert env.globals["foo"] == "env"
+        assert env.from_string("{{ foo }}").render() == "env"
+
+
 class TestMeta:
     def test_find_undeclared_variables(self, env):
         ast = env.parse("{% set foo = 42 %}{{ bar + foo }}")

@@ -4,6 +4,7 @@ import functools
 import sys
 import typing as t
 from collections import abc
+from collections import ChainMap
 from itertools import chain
 
 from markupsafe import escape  # noqa: F401
@@ -104,6 +105,14 @@ def new_context(
         vars = {}
     if shared:
         parent = vars
+    elif type(globals) is ChainMap:
+        # merge the maps directly instead of going through
+        # ChainMap.__getitem__ for every key on each render
+        parent = {}
+        for m in reversed(globals.maps):
+            parent.update(m)
+        if vars:
+            parent.update(vars)
     else:
         parent = dict(globals or (), **vars)
     if locals:
@@ -176,7 +185,13 @@ class Context:
         self.eval_ctx = EvalContext(self.environment, name)
         self.exported_vars: set[str] = set()
         self.name = name
-        self.globals_keys = set() if globals is None else set(globals)
+        if globals is None:
+            self.globals_keys: set[str] = set()
+        elif type(globals) is ChainMap:
+            # union the maps directly to avoid iterating the ChainMap
+            self.globals_keys = set().union(*globals.maps)
+        else:
+            self.globals_keys = set(globals)
 
         # create the initial mapping of blocks.  Whenever template inheritance
         # takes place the runtime will update this mapping with the new blocks

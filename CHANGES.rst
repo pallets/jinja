@@ -13,6 +13,8 @@ Unreleased
 -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
     :pr:`1793`
 -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+-   Build the render context without per-key ``ChainMap`` lookups, which speeds
+    up rendering when globals are defined. Rendered output is unchanged.
 
 
 Version 3.1.6
